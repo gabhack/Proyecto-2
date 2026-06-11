@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relaciones entre Modelos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Fira+Code:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  .slide {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 60px 80px;
+    animation: fadeIn 0.5s ease;
+    position: relative;
+  }
+
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-60px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes drawLine {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  h2 {
+    font-size: 2.8rem;
+    font-weight: 900;
+    margin-bottom: 40px;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-green {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-orange {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-blue {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gradient-yellow {
+    background: linear-gradient(135deg, #f6d365, #fda085);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .content { max-width: 1100px; width: 100%; }
+
+  .two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .three-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 30px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .card h3 {
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+  }
+
+  .card p, .card li {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: #b0b0b0;
+  }
+
+  .card ul { list-style: none; padding: 0; }
+  .card ul li::before { content: "→ "; color: #667eea; font-weight: bold; }
+
+  .code-block {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    border-radius: 12px;
+    padding: 25px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block .label {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 0.7rem;
+    color: #667eea;
+    font-family: 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .kw { color: #c792ea; }
+  .str { color: #c3e88d; }
+  .fn { color: #82aaff; }
+  .cm { color: #546e7a; }
+  .num { color: #f78c6c; }
+  .prop { color: #f07178; }
+  .type { color: #ffcb6b; }
+  .op { color: #89ddff; }
+
+  .emoji-big {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+  }
+
+  .entity {
+    background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2));
+    border: 2px solid #667eea;
+    border-radius: 16px;
+    padding: 20px 30px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    min-width: 140px;
+    animation: popIn 0.6s ease backwards;
+  }
+
+  .entity.green {
+    background: linear-gradient(135deg, rgba(17,153,142,0.2), rgba(56,239,125,0.2));
+    border-color: #38ef7d;
+  }
+
+  .entity.orange {
+    background: linear-gradient(135deg, rgba(240,147,251,0.2), rgba(245,87,108,0.2));
+    border-color: #f5576c;
+  }
+
+  .entity.blue {
+    background: linear-gradient(135deg, rgba(79,172,254,0.2), rgba(0,242,254,0.2));
+    border-color: #4facfe;
+  }
+
+  .entity.yellow {
+    background: linear-gradient(135deg, rgba(246,211,101,0.2), rgba(253,160,133,0.2));
+    border-color: #fda085;
+  }
+
+  .arrow {
+    font-size: 2rem;
+    color: #667eea;
+    animation: pulse 2s infinite;
+  }
+
+  .arrow-label {
+    font-size: 0.85rem;
+    color: #b0b0b0;
+    text-align: center;
+    margin-top: -10px;
+  }
+
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(118,75,162,0.15));
+    border-left: 4px solid #667eea;
+    border-radius: 0 12px 12px 0;
+    padding: 20px 25px;
+    margin: 20px 0;
+    font-size: 1.15rem;
+    line-height: 1.7;
+  }
+
+  .highlight-box.green {
+    background: linear-gradient(135deg, rgba(17,153,142,0.15), rgba(56,239,125,0.15));
+    border-left-color: #38ef7d;
+  }
+
+  .highlight-box.orange {
+    background: linear-gradient(135deg, rgba(240,147,251,0.15), rgba(245,87,108,0.15));
+    border-left-color: #f5576c;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    right: 40px;
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+  }
+
+  .nav button {
+    background: rgba(102,126,234,0.2);
+    border: 1px solid rgba(102,126,234,0.4);
+    color: #667eea;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  .nav button:hover {
+    background: rgba(102,126,234,0.4);
+    transform: translateY(-2px);
+  }
+
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  .slide-number {
+    position: fixed;
+    bottom: 35px;
+    left: 40px;
+    font-size: 0.9rem;
+    color: #555;
+    font-weight: 600;
+  }
+
+  .real-life-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    width: 100%;
+  }
+
+  .real-life-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 25px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .real-life-item:hover {
+    background: rgba(255,255,255,0.07);
+    transform: scale(1.03);
+  }
+
+  .real-life-item .icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .real-life-item h4 { font-size: 1.1rem; margin-bottom: 8px; color: #fff; }
+  .real-life-item p { font-size: 0.95rem; color: #888; }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 1.05rem;
+  }
+
+  .comparison-table th {
+    background: rgba(102,126,234,0.25);
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .comparison-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: #b0b0b0;
+  }
+
+  .comparison-table tr:nth-child(even) td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .tag.purple { background: rgba(102,126,234,0.2); color: #667eea; }
+  .tag.green { background: rgba(56,239,125,0.2); color: #38ef7d; }
+  .tag.red { background: rgba(245,87,108,0.2); color: #f5576c; }
+
+  .step-list { list-style: none; padding: 0; }
+  .step-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 18px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #b0b0b0;
+  }
+
+  .step-num {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .mini-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+    font-size: 1rem;
+  }
+
+  .mini-box {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .mini-box.purple { background: rgba(102,126,234,0.2); border: 1px solid #667eea; color: #667eea; }
+  .mini-box.green { background: rgba(56,239,125,0.2); border: 1px solid #38ef7d; color: #38ef7d; }
+  .mini-box.orange { background: rgba(245,87,108,0.2); border: 1px solid #f5576c; color: #f5576c; }
+  .mini-box.blue { background: rgba(79,172,254,0.2); border: 1px solid #4facfe; color: #4facfe; }
+
+  .mini-arrow { color: #555; font-weight: bold; }
+
+  .full-width { width: 100%; }
+
+  .note {
+    margin-top: 20px;
+    padding: 15px 20px;
+    background: rgba(246,211,101,0.08);
+    border: 1px solid rgba(246,211,101,0.2);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: #fda085;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="slide-number" id="slideNumber"></div>
+
+<!-- SLIDE 1 -->
+<div class="slide active" id="slide-1">
+  <h2><span class="gradient-text">¿Qué es una relación<br>entre modelos?</span></h2>
+  <div class="content">
+    <div class="highlight-box">
+      En la vida real, las cosas no existen solas. Un <strong>estudiante</strong> pertenece a una <strong>universidad</strong>. Una <strong>factura</strong> tiene muchos <strong>productos</strong>. Un <strong>actor</strong> actúa en muchas <strong>películas</strong>.<br><br>
+      En base de datos, estas conexiones se llaman <strong>relaciones</strong>. Nos permiten conectar datos que se necesitan entre sí.
+    </div>
+    <div class="diagram" style="margin-top: 40px;">
+      <div class="entity" style="animation-delay: 0.2s">Estudiante</div>
+      <div class="arrow">↔</div>
+      <div class="entity green" style="animation-delay: 0.4s">Universidad</div>
+      <div style="width: 40px"></div>
+      <div class="entity orange" style="animation-delay: 0.6s">Actor</div>
+      <div class="arrow">↔</div>
+      <div class="entity blue" style="animation-delay: 0.8s">Película</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide" id="slide-2">
+  <h2><span class="gradient-green">Uno a Muchos (1:N)</span></h2>
+  <div class="content">
+    <div class="two-columns">
+      <div>
+        <div class="card">
+          <h3>En la vida real</h3>
+          <div class="real-life-grid" style="grid-template-columns: 1fr;">
+            <div class="real-life-item">
+              <div class="icon">👤 → 📄📄📄</div>
+              <h4>Un cliente tiene muchas facturas</h4>
+              <p>Carlos puede tener 10 facturas, pero cada factura es de UN solo cliente</p>
+            </div>
+            <div class="real-life-item">
+              <div class="icon">🏫 → 👨‍🎓👨‍🎓👨‍🎓</div>
+              <h4>Una universidad tiene muchos estudiantes</h4>
+              <p>Cada estudiante pertenece a UNA sola universidad</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>La regla de oro</h3>
+          <div class="highlight-box green">
+            <strong>"UNO tiene MUCHOS, pero cada MUCHOS pertenece a UNO solo"</strong>
+          </div>
+          <div class="diagram" style="flex-direction: column; gap: 10px; margin-top: 20px;">
+            <div class="entity green">User (1)</div>
+            <div class="arrow" style="transform: rotate(90deg);">→</div>
+            <div style="display: flex; gap: 10px;">
+              <div class="entity" style="font-size: 0.9rem;">Factura 1</div>
+              <div class="entity" style="font-size: 0.9rem;">Factura 2</div>
+              <div class="entity" style="font-size: 0.9rem;">Factura 3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide" id="slide-3">
+  <h2><span class="gradient-green">Uno a Muchos en código</span></h2>
+  <div class="content">
+    <div class="highlight-box green" style="margin-bottom: 25px;">
+      En Mongoose, el lado de "muchos" guarda una <strong>referencia</strong> (el _id) del lado de "uno". Así cada factura sabe a qué usuario pertenece.
+    </div>
+    <div class="code-block">
+      <span class="label">models/Factura.js</span>
+<span class="kw">const</span> facturaSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+  <span class="cm">// Aquí se guarda la REFERENCIA al usuario</span>
+  <span class="prop">usuario</span>: {
+    <span class="prop">type</span>: mongoose.Schema.Types.<span class="type">ObjectId</span>,  <span class="cm">// El _id del usuario</span>
+    <span class="prop">ref</span>: <span class="str">"User"</span>,              <span class="cm">// ¿A qué modelo apunta?</span>
+    <span class="prop">required</span>: <span class="kw">true</span>
+  },
+});
+    </div>
+    <div class="mini-diagram" style="margin-top: 25px;">
+      <div class="mini-box green">User</div>
+      <div class="mini-arrow">← _id ←</div>
+      <div class="mini-box purple">Factura.usuario</div>
+      <div style="color: #555; font-size: 0.9rem; margin-left: 10px;">La factura guarda el ObjectId del usuario</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide" id="slide-4">
+  <h2><span class="gradient-orange">Muchos a Muchos (N:M)</span></h2>
+  <div class="content">
+    <div class="two-columns">
+      <div>
+        <div class="card">
+          <h3>En la vida real</h3>
+          <div class="real-life-grid" style="grid-template-columns: 1fr;">
+            <div class="real-life-item">
+              <div class="icon">📄 ↔ 📦</div>
+              <h4>Facturas y Productos</h4>
+              <p>Una factura tiene MUCHOS productos. Un producto aparece en MUCHAS facturas.</p>
+            </div>
+            <div class="real-life-item">
+              <div class="icon">🎬 ↔ 🎭</div>
+              <h4>Películas y Actores</h4>
+              <p>Una película tiene MUCHOS actores. Un actor actúa en MUCHAS películas.</p>
+            </div>
+            <div class="real-life-item">
+              <div class="icon">👨‍🎓 ↔ 📚</div>
+              <h4>Estudiantes y Materias</h4>
+              <p>Un estudiante cursa MUCHAS materias. Una materia tiene MUCHOS estudiantes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>La regla de oro</h3>
+          <div class="highlight-box orange">
+            <strong>"MUCHOS de un lado se conectan con MUCHOS del otro lado"</strong><br><br>
+            Ninguno de los dos "pertenece" al otro. Ambos son independientes pero se relacionan.
+          </div>
+          <div class="diagram" style="flex-direction: column; gap: 5px; margin-top: 20px;">
+            <div style="display: flex; gap: 10px; justify-content: center;">
+              <div class="entity orange" style="font-size: 0.9rem;">Factura 1</div>
+              <div class="entity orange" style="font-size: 0.9rem;">Factura 2</div>
+            </div>
+            <div style="color: #f5576c; text-align: center; font-size: 1.5rem;">↕ ↕ ↕</div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+              <div class="entity blue" style="font-size: 0.9rem;">Laptop</div>
+              <div class="entity blue" style="font-size: 0.9rem;">Mouse</div>
+              <div class="entity blue" style="font-size: 0.9rem;">Teclado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide" id="slide-5">
+  <h2><span class="gradient-orange">El problema del Muchos a Muchos</span></h2>
+  <div class="content">
+    <div class="highlight-box orange" style="margin-bottom: 25px; font-size: 1.2rem;">
+      No puedo simplemente poner un campo <code>ref</code> en un solo lado, porque <strong>ambos lados</strong> tienen muchos del otro. Necesito algo en el medio.
+    </div>
+    <div class="two-columns">
+      <div class="card">
+        <h3 style="color: #f5576c;">Mal: Solo una referencia</h3>
+        <div class="code-block" style="font-size: 0.85rem;">
+<span class="cm">// ¿Dónde pongo la referencia?</span>
+<span class="cm">// Si pongo items[] en Factura...</span>
+<span class="cm">// ¿dónde guardo la CANTIDAD?</span>
+<span class="cm">// ¿3 laptops? ¿2 mouse?</span>
+<span class="cm">// No hay espacio para ese dato extra</span>
+
+<span class="prop">items</span>: [{ <span class="prop">type</span>: <span class="type">ObjectId</span>, <span class="prop">ref</span>: <span class="str">"Item"</span> }]
+<span class="cm">// Solo guarda IDs, nada más ❌</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color: #38ef7d;">Bien: Tabla asociativa</h3>
+        <div class="code-block" style="font-size: 0.85rem;">
+<span class="cm">// Un array de objetos que actúa</span>
+<span class="cm">// como "tabla intermedia"</span>
+
+<span class="prop">items</span>: [{
+  <span class="prop">item</span>: { <span class="prop">type</span>: <span class="type">ObjectId</span>, <span class="prop">ref</span>: <span class="str">"Item"</span> },
+  <span class="prop">cantidad</span>: { <span class="prop">type</span>: <span class="type">Number</span> }
+}]
+<span class="cm">// Guarda el ID + dato extra ✅</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      La "tabla asociativa" es la pieza clave de muchos a muchos. Vive entre los dos modelos y puede guardar datos propios de esa relación (cantidad, fecha, descuento, etc.)
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide" id="slide-6">
+  <h2><span class="gradient-orange">Muchos a Muchos en código</span></h2>
+  <div class="content">
+    <div class="code-block" style="font-size: 0.95rem;">
+      <span class="label">models/Factura.js</span>
+<span class="kw">const</span> facturaSchema = <span class="kw">new</span> mongoose.<span class="fn">Schema</span>({
+
+  <span class="cm">// 1:N → Un usuario tiene muchas facturas</span>
+  <span class="prop">usuario</span>: {
+    <span class="prop">type</span>: mongoose.Schema.Types.<span class="type">ObjectId</span>,
+    <span class="prop">ref</span>: <span class="str">"User"</span>,
+  },
+
+  <span class="cm">// N:M → Muchos items en muchas facturas</span>
+  <span class="cm">// Este array ES la tabla asociativa</span>
+  <span class="prop">items</span>: [
+    {
+      <span class="prop">item</span>: {
+        <span class="prop">type</span>: mongoose.Schema.Types.<span class="type">ObjectId</span>,
+        <span class="prop">ref</span>: <span class="str">"Item"</span>,    <span class="cm">// Referencia al modelo Item</span>
+      },
+      <span class="prop">cantidad</span>: {
+        <span class="prop">type</span>: <span class="type">Number</span>,     <span class="cm">// Dato PROPIO de la relación</span>
+        <span class="prop">default</span>: <span class="num">1</span>,
+      },
+    },
+  ],
+
+  <span class="prop">total</span>: { <span class="prop">type</span>: <span class="type">Number</span>, <span class="prop">default</span>: <span class="num">0</span> },
+});
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide" id="slide-7">
+  <h2><span class="gradient-blue">¿Qué es populate()?</span></h2>
+  <div class="content">
+    <div class="highlight-box" style="margin-bottom: 30px; font-size: 1.15rem;">
+      Cuando guardas una factura, MongoDB solo guarda los <strong>IDs</strong>. Pero cuando la consultas, quieres ver los <strong>datos completos</strong>. Para eso existe <code>populate()</code>.
+    </div>
+    <div class="two-columns">
+      <div class="card">
+        <h3 style="color: #f5576c;">Sin populate</h3>
+        <div class="code-block" style="font-size: 0.85rem;">
+{
+  <span class="prop">"usuario"</span>: <span class="str">"6a29ef17b5ff..."</span>,
+  <span class="prop">"items"</span>: [
+    {
+      <span class="prop">"item"</span>: <span class="str">"6a29ef1bb5ff..."</span>,
+      <span class="prop">"cantidad"</span>: <span class="num">2</span>
+    }
+  ]
+}
+<span class="cm">// Solo IDs 😕 ¿Quién es ese usuario?</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color: #38ef7d;">Con populate</h3>
+        <div class="code-block" style="font-size: 0.85rem;">
+{
+  <span class="prop">"usuario"</span>: {
+    <span class="prop">"nombre"</span>: <span class="str">"Carlos Pérez"</span>,
+    <span class="prop">"email"</span>: <span class="str">"carlos@test.com"</span>
+  },
+  <span class="prop">"items"</span>: [
+    {
+      <span class="prop">"item"</span>: {
+        <span class="prop">"nombre"</span>: <span class="str">"Mouse"</span>,
+        <span class="prop">"precio"</span>: <span class="num">25</span>
+      },
+      <span class="prop">"cantidad"</span>: <span class="num">2</span>
+    }
+  ]
+}
+<span class="cm">// Datos completos 🎉</span>
+        </div>
+      </div>
+    </div>
+    <div class="code-block" style="margin-top: 25px;">
+<span class="kw">const</span> facturas = <span class="kw">await</span> Factura.<span class="fn">find</span>()
+  .<span class="fn">populate</span>(<span class="str">"usuario"</span>, <span class="str">"nombre email"</span>)      <span class="cm">// Trae nombre y email del User</span>
+  .<span class="fn">populate</span>(<span class="str">"items.item"</span>, <span class="str">"nombre precio"</span>);  <span class="cm">// Trae nombre y precio del Item</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide" id="slide-8">
+  <h2><span class="gradient-blue">El controller: Crear Factura</span></h2>
+  <div class="content">
+    <div class="code-block" style="font-size: 0.9rem;">
+      <span class="label">controllers/facturaController.js</span>
+<span class="kw">exports</span>.<span class="fn">crearFactura</span> = <span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> { usuario, items } = req.body;
+  <span class="cm">// items = [{ item: "idDelItem", cantidad: 2 }, ...]</span>
+
+  <span class="cm">// 1. Buscar los items en la BD para saber sus precios</span>
+  <span class="kw">const</span> itemIds = items.<span class="fn">map</span>(<span class="op">i => </span>i.item);
+  <span class="kw">const</span> itemsDB = <span class="kw">await</span> Item.<span class="fn">find</span>({ <span class="prop">_id</span>: { <span class="op">$in</span>: itemIds } });
+
+  <span class="cm">// 2. Calcular el total</span>
+  <span class="kw">let</span> total = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> linea <span class="kw">of</span> items) {
+    <span class="kw">const</span> found = itemsDB.<span class="fn">find</span>(<span class="op">i => </span>i._id.toString() === linea.item);
+    <span class="kw">if</span> (found) total += found.precio * linea.cantidad;
+  }
+
+  <span class="cm">// 3. Crear y guardar</span>
+  <span class="kw">const</span> factura = <span class="kw">new</span> <span class="fn">Factura</span>({ usuario, items, total });
+  <span class="kw">await</span> factura.<span class="fn">save</span>();
+};
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide" id="slide-9">
+  <h2><span class="gradient-yellow">Las rutas (endpoints)</span></h2>
+  <div class="content">
+    <div class="comparison-table" style="margin-bottom: 30px;">
+      <table class="comparison-table full-width">
+        <thead>
+          <tr>
+            <th>Método</th>
+            <th>Ruta</th>
+            <th>¿Qué hace?</th>
+            <th>Relación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag green">POST</span></td>
+            <td><code>/api/users</code></td>
+            <td>Crear un usuario</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="tag green">POST</span></td>
+            <td><code>/api/items</code></td>
+            <td>Crear un item/producto</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="tag green">POST</span></td>
+            <td><code>/api/facturas</code></td>
+            <td>Crear factura con usuario + items</td>
+            <td><span class="tag purple">1:N</span> <span class="tag red">N:M</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag purple">GET</span></td>
+            <td><code>/api/facturas</code></td>
+            <td>Listar todas con populate</td>
+            <td><span class="tag purple">1:N</span> <span class="tag red">N:M</span></td>
+          </tr>
+          <tr>
+            <td><span class="tag purple">GET</span></td>
+            <td><code>/api/facturas/usuario/:id</code></td>
+            <td>Facturas de un usuario</td>
+            <td><span class="tag purple">1:N</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-block" style="font-size: 0.9rem;">
+      <span class="label">routes/facturaRoutes.js</span>
+<span class="kw">const</span> router = require(<span class="str">"express"</span>).<span class="fn">Router</span>();
+<span class="kw">const</span> { crearFactura, obtenerFacturas, obtenerFacturasDeUsuario }
+    = require(<span class="str">"../controllers/facturaController"</span>);
+
+router.<span class="fn">post</span>(<span class="str">"/"</span>, crearFactura);
+router.<span class="fn">get</span>(<span class="str">"/"</span>, obtenerFacturas);
+router.<span class="fn">get</span>(<span class="str">"/usuario/:userId"</span>, obtenerFacturasDeUsuario);
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide" id="slide-10">
+  <h2><span class="gradient-text">Flujo completo paso a paso</span></h2>
+  <div class="content">
+    <ol class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <div>
+          <strong>Crear el Usuario</strong> — <code>POST /api/users</code><br>
+          <span style="color: #888;">Guardar el <code>_id</code> que devuelve (lo necesitas para la factura)</span>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <div>
+          <strong>Crear los Items</strong> — <code>POST /api/items</code> (uno por cada producto)<br>
+          <span style="color: #888;">Guardar los <code>_id</code> de cada item creado</span>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <div>
+          <strong>Crear la Factura</strong> — <code>POST /api/facturas</code><br>
+          <span style="color: #888;">Enviar: <code>{ usuario: "idUser", items: [{ item: "idItem", cantidad: 2 }] }</code></span>
+        </div>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <div>
+          <strong>Consultar con populate</strong> — <code>GET /api/facturas</code><br>
+          <span style="color: #888;">Verás los datos completos del usuario y de cada item, no solo IDs</span>
+        </div>
+      </li>
+    </ol>
+    <div class="diagram" style="margin-top: 30px;">
+      <div class="entity green">User</div>
+      <div class="arrow">→</div>
+      <div class="entity">Factura</div>
+      <div class="arrow">←</div>
+      <div class="entity blue">Item</div>
+    </div>
+    <div style="text-align: center; color: #888; margin-top: 10px; font-size: 0.95rem;">
+      La Factura conecta al User (1:N) con los Items (N:M)
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11 -->
+<div class="slide" id="slide-11">
+  <h2><span class="gradient-text">Resumen: tipos de relación</span></h2>
+  <div class="content">
+    <div class="three-columns">
+      <div class="card" style="text-align: center;">
+        <span class="emoji-big">1️⃣ → 1️⃣</span>
+        <h3 style="color: #667eea;">Uno a Uno</h3>
+        <p>Un usuario tiene UN perfil.<br>Un perfil pertenece a UN usuario.</p>
+        <div class="mini-diagram" style="margin-top: 15px;">
+          <div class="mini-box purple">User</div>
+          <div class="mini-arrow">→</div>
+          <div class="mini-box purple">Perfil</div>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.85rem; color: #667eea;">
+          <code>ref</code> en cualquier lado
+        </div>
+      </div>
+      <div class="card" style="text-align: center;">
+        <span class="emoji-big">1️⃣ → 🔢</span>
+        <h3 style="color: #38ef7d;">Uno a Muchos</h3>
+        <p>Un usuario tiene MUCHAS facturas.<br>Cada factura es de UN usuario.</p>
+        <div class="mini-diagram" style="margin-top: 15px;">
+          <div class="mini-box green">User</div>
+          <div class="mini-arrow">→→→</div>
+          <div class="mini-box green">Facturas</div>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.85rem; color: #38ef7d;">
+          <code>ref</code> en el lado de "muchos"
+        </div>
+      </div>
+      <div class="card" style="text-align: center;">
+        <span class="emoji-big">🔢 ↔ 🔢</span>
+        <h3 style="color: #f5576c;">Muchos a Muchos</h3>
+        <p>Muchas facturas con muchos items.<br>Muchos items en muchas facturas.</p>
+        <div class="mini-diagram" style="margin-top: 15px;">
+          <div class="mini-box orange">Factura</div>
+          <div class="mini-arrow">↔</div>
+          <div class="mini-box blue">Item</div>
+        </div>
+        <div style="margin-top: 10px; font-size: 0.85rem; color: #f5576c;">
+          Tabla asociativa con <code>ref</code> + datos extra
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12 -->
+<div class="slide" id="slide-12">
+  <h2><span class="gradient-yellow">Ahora les toca a ustedes</span></h2>
+  <div class="content">
+    <div class="two-columns">
+      <div class="card">
+        <h3>Ejercicio</h3>
+        <ol class="step-list">
+          <li>
+            <span class="step-num">1</span>
+            <div>Abrir <strong>Thunder Client</strong> o <strong>Postman</strong></div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>Crear <strong>su propio usuario</strong> con su nombre</div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>Crear <strong>3 items</strong> diferentes (los que quieran)</div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>Crear una <strong>factura</strong> usando los IDs del usuario y los items</div>
+          </li>
+          <li>
+            <span class="step-num">5</span>
+            <div>Consultar <code>GET /api/facturas</code> y verificar que el <strong>populate</strong> funciona</div>
+          </li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Body de ejemplo para la factura</h3>
+        <div class="code-block" style="font-size: 0.85rem;">
+{
+  <span class="str">"usuario"</span>: <span class="str">"PEGAR_ID_DEL_USER"</span>,
+  <span class="str">"items"</span>: [
+    {
+      <span class="str">"item"</span>: <span class="str">"PEGAR_ID_ITEM_1"</span>,
+      <span class="str">"cantidad"</span>: <span class="num">2</span>
+    },
+    {
+      <span class="str">"item"</span>: <span class="str">"PEGAR_ID_ITEM_2"</span>,
+      <span class="str">"cantidad"</span>: <span class="num">1</span>
+    }
+  ]
+}
+        </div>
+        <div class="note" style="margin-top: 15px;">
+          Recuerden: cada vez que crean algo con POST, la respuesta les da el <code>_id</code>. Cópienlo y úsenlo en el siguiente paso.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()">← Anterior</button>
+  <button onclick="nextSlide()">Siguiente →</button>
+</div>
+
+<script>
+  let current = 1;
+  const total = document.querySelectorAll('.slide').length;
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    const slide = document.getElementById(`slide-${n}`);
+    if (slide) {
+      slide.classList.add('active');
+      slide.style.animation = 'none';
+      slide.offsetHeight;
+      slide.style.animation = 'fadeIn 0.5s ease';
+    }
+    document.getElementById('progress').style.width = `${(n / total) * 100}%`;
+    document.getElementById('slideNumber').textContent = `${n} / ${total}`;
+  }
+
+  function nextSlide() {
+    if (current < total) { current++; showSlide(current); }
+  }
+
+  function prevSlide() {
+    if (current > 1) { current--; showSlide(current); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+
+  showSlide(1);
+</script>
+
+</body>
+</html>
